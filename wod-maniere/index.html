@@ -63,8 +63,10 @@ table{width:100%;border-collapse:collapse;font-size:.9rem}th,td{border:1px solid
 #print{display:none}.paper{background:#fff;border-radius:10px;text-align:left;font-size:13px;overflow-x:auto}.paper .pg{padding:12px;border-bottom:3px dashed var(--line)}.paper td{height:24px}.paper h3{margin-top:12px}
 @media print{body{padding:0;background:#fff}body>*{display:none!important}#print{display:block!important;font-size:12px}#print .pg{page-break-after:always;padding:6mm}#print .pg:last-child{page-break-after:auto}#print table td{height:24px}}
 @media(max-width:600px){.top h1{font-size:1.2rem}body{padding-bottom:150px}}
+
+.nrl{display:flex;gap:6px;align-items:stretch}.nrl .nr{flex:1}.nrl .nrm{margin-top:6px;min-width:56px}.nrm{font-weight:700;border:2px solid var(--r);color:var(--r)}.btn.undo{border:2px solid var(--ink,#161616);font-weight:700}
 </style></head><body>
-<header><div class="top"><div><h1>WOD <b>avec la manière</b></h1><small>Cross Fitness · Year 9 / 4ème · EPS JMS</small></div><span class="sp"></span><select id="cls" aria-label="Classe"></select></div>
+<header><div class="top"><div><h1>WOD <b>avec la manière</b></h1><small>Cross Fitness · Year 8 / 5ème · EPS JMS</small></div><span class="sp"></span><select id="cls" aria-label="Classe"></select></div>
 <nav><button data-tab="seance">Séance</button><button data-tab="wod">WOD</button><button data-tab="suivi">Suivi et bilan</button><button data-tab="principe">Le principe</button><button data-tab="eleves">Élèves</button></nav></header>
 <main></main><div id="print"></div>
 <script>/* QR Code generator, (c) 2009 Kazuhiko Arase, licence MIT */
@@ -2521,15 +2523,15 @@ const sum=a=>a.reduce((x,y)=>x+(+y||0),0);
 const mmss=s=>Math.floor(s/60)+'’'+String(Math.floor(s%60)).padStart(2,'0');
 
 /* ---------- leçons tirées des fiches Year 9 ---------- */
-const PARTS={valid:{n:'Validation des niveaux',d:'Tabata 20 s / 10 s, 4 rounds par mouvement. Le juge relève les NO REP.'},
- emom:{n:'EMOM 5 min',d:'3 mouvements par minute. Je choisis mon niveau et un des 3 contrats de REP.'},
- e2mom:{n:'WOD 1 · E2MOM 14 min',d:'7 tours de 2 min, 4 mouvements (un par famille), niveaux et REP au choix : 30 à 60 REP par tour.'},
+const PARTS={valid:{n:'Validation des niveaux',d:'Tabata : chaque mouvement en plusieurs rounds. Le juge relève les NO REP.'},
+ emom:{n:'EMOM',d:'Des mouvements à enchaîner chaque minute. Je choisis un des 3 contrats de REP.'},
+ e2mom:{n:'WOD 1 · E2MOM',d:'Des tours de 2 min, 4 mouvements (un par famille), niveaux et REP au choix : 30 à 60 REP par tour.'},
  team:{n:'WOD 2 · Team WOD',d:'En équipe, 400 REP le plus vite possible : 4 familles × (50 aller + 50 retour), répartition libre.'}};
 const M=(id,lv,ct)=>({id,lv,ct});
 const LESSONS=[
- {n:1,t:'Squat · Mountain climber · Jumping jack',parts:['valid','emom'],valid:{moves:[M('squat',1),M('mountain-climber',2),M('jumping-jack',2)],max:7},emom:{moves:[M('squat',0,[10,12,15]),M('mountain-climber',0,[8,10,10]),M('jumping-jack',0,[12,13,15])]}},
+ {n:1,t:'Squat · Mountain climber · Jumping jack',parts:['valid','emom'],valid:{moves:[M('squat',1),M('mountain-climber',1),M('jumping-jack',1)],max:7},emom:{moves:[M('squat',0,[10,12,15]),M('mountain-climber',0,[8,10,10]),M('jumping-jack',0,[12,13,15])]}},
  {n:2,t:'Crunch · Plank + 1 au choix',parts:['valid','emom'],valid:{moves:[M('crunchs',1),M('plank',1)],max:5},emom:{moves:[M('crunchs',0,[4,8,10]),M('plank',0,[3,5,7]),M('*L1',0,[8,12,18])]}},
- {n:3,t:'Superman · Lunge + 1 au choix',parts:['valid','emom'],valid:{moves:[M('superman',1),M('lunge',2),M('*',1)],max:7},emom:{moves:[M('superman',0,[6,8,14]),M('lunge',0,[5,6,7]),M('*',0,[4,6,9])]}},
+ {n:3,t:'Superman · Lunge + 1 au choix',parts:['valid','emom'],valid:{moves:[M('superman',1),M('lunge',1),M('*',1)],max:7},emom:{moves:[M('superman',0,[6,8,14]),M('lunge',0,[5,6,7]),M('*',0,[4,6,9])]}},
  {n:4,t:'Burpee · Push up, puis E2MOM',parts:['valid','e2mom'],valid:{moves:[M('burpees',1),M('push-up',1)],max:5}},
  {n:5,t:'Validation, E2MOM et Team WOD',parts:['valid','e2mom','team'],valid:{moves:[M('*',0),M('*',0)],max:5}},
  {n:6,t:'Évaluation : E2MOM + Team WOD',parts:['e2mom','team'],evalu:true}
@@ -2546,9 +2548,11 @@ const mkClass=(name,names)=>({id:uid(),name,pupils:names.map(n=>({id:uid(),n})),
 if(!S||!S.classes){const c=mkClass('Classe exemple',EXAMPLE);S={classes:[c],cur:c.id}}
 let memOnly=false;
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){if(!memOnly){memOnly=true;toast('Ce navigateur n’enregistre pas les données : exportez avant de fermer.')}}}
-function cfgFor(n,phase=1){const L=LESSONS[n-1],P=PHASES[phase-1];return{lesson:n,phase,parts:L.parts.slice(),valid:clone(L.valid||null),emom:clone(L.emom||null),
+const vr=c=>c.valid?.rounds||4,vw=c=>c.valid?.work||20,vrest=c=>c.valid?.rest??10,em=c=>c.emom?.minutes||5,tr=c=>c.e2?.tours||7,ts=c=>c.e2?.sec||120;
+const fmtD=x=>x%60?mmss(x):(x/60)+' min';
+function cfgFor(n,phase=1){const L=LESSONS[n-1],P=PHASES[phase-1];return{lesson:n,phase,parts:L.parts.slice(),valid:clone(L.valid||null),emom:clone(L.emom||null),e2:{tours:7,sec:120},
  nr:clone(P.nr),tt:P.tt,size:2,compo:'alea',tab:false}}
-S.draft=S.draft||cfgFor(1);
+S.draft=S.draft||cfgFor(1);S.draft.e2=S.draft.e2||{tours:7,sec:120};
 const cls=()=>S.classes.find(c=>c.id===S.cur)||S.classes[0];
 const ses=()=>cls().sessions.find(s=>s.id===cls().active);
 const pname=(id,c=cls())=>(c.pupils.find(p=>p.id===id)||{}).n||'?';
@@ -2570,8 +2574,8 @@ function evalPart(part,r,cfg){
 }
 function faults(part,r){const f={};if(!r)return[];
  if(part==='team')return[];
- r.r.forEach((x,i)=>Object.entries(x&&x.nr||{}).forEach(([k,v])=>{const[mi,ci]=k.split('-').map(Number);const id=part==='valid'?r.mv[Math.floor(i/4)]:r.mv[mi];const key=id+'|'+ci;f[key]=(f[key]||0)+v}));
- return Object.entries(f).sort((a,b)=>b[1]-a[1]).map(([k,v])=>{const[id,ci]=k.split('|');return{ex:EX[id],c:EX[id].norep[ci],v}});
+ r.r.forEach((x,i)=>Object.entries(x&&x.nr||{}).forEach(([k,v])=>{const[mi,ci]=k.split('-').map(Number);const id=part==='valid'?r.mv[Math.floor(i/(r.rpm||4))]:r.mv[mi];const key=id+'|'+ci;f[key]=(f[key]||0)+v}));
+ return Object.entries(f).filter(x=>x[1]>0).sort((a,b)=>b[1]-a[1]).map(([k,v])=>{const[id,ci]=k.split('|');return{ex:EX[id],c:EX[id].norep[ci],v}});
 }
 function advice(part,r,e){const f=faults(part,r)[0];const fix=f?' Point à corriger : « '+f.c+' » ('+f.ex.name.toLowerCase()+').':'';
  if(part==='valid')return e.ok?'Niveaux validés : tu peux essayer le niveau supérieur.':'Reste à ce niveau (ou descends d’un niveau) et refais un essai.'+fix;
@@ -2583,6 +2587,8 @@ const lvNR=n=>n>=10?0:n>=5?1:n>=2?2:3, lvT=t=>t>270?0:t>195?1:t>150?2:3, lvREP=n
 /* ---------- groupes ---------- */
 function lastScore(pid){const c=cls();for(let i=c.sessions.length-1;i>=0;i--){const s=c.sessions[i];for(const p of s.cfg.parts){const r=(s.res[p]||{})[pid];const e=r&&evalPart(p,r,s.cfg);if(e)return e.code*100+(e.lv||0)}}return 0}
 function makeGroups(ids,size,compo){ids=ids.slice();
+ if(compo==='manuel'&&S.manual){const ok=new Set(ids),g=S.manual.map(l=>l.filter(x=>ok.has(x))).filter(l=>l.length),seen=new Set(g.flat()),rest=ids.filter(x=>!seen.has(x));if(rest.length){if(g.length)g[g.length-1].push(...rest);else g.push(rest)}return g}
+ if(compo==='manuel')compo='alea';
  if(compo==='alea')for(let i=ids.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[ids[i],ids[j]]=[ids[j],ids[i]]}
  if(compo==='niveau')ids.sort((a,b)=>lastScore(b)-lastScore(a));
  const g=[];for(let i=0;i<ids.length;i+=size)g.push(ids.slice(i,i+size));
@@ -2603,12 +2609,52 @@ function render(){
   <button class="btn" data-a="sheet">Fiches papier</button>${step>1?'<button class="btn" data-a="step" data-v="'+(step-1)+'">← Précédent</button>':''}<button class="btn p" data-a="launch">Lancer la séance</button>${step<5?'<button class="btn d" data-a="step" data-v="'+(step+1)+'">Suivant →</button>':''}</div>`;document.body.appendChild(b)}
 }
 const moveName=m=>m.id==='*'?'Au choix de l’élève':m.id==='*L1'?'Au choix (vus en L1)':EX[m.id].name;
+const exOpts=id=>`<option value="*" ${id==='*'?'selected':''}>Mouvement au choix de l’élève</option>${id==='*L1'?'<option value="*L1" selected>Au choix (vus en L1)</option>':''}`+CATS.map(k=>`<optgroup label="${esc(k.name)}">${k.exercises.map(e=>`<option value="${e.id}" ${id===e.id?'selected':''}>${esc(e.name)}</option>`).join('')}</optgroup>`).join('');
+const lvOpts=m=>`<option value="0" ${!m.lv?'selected':''}>Niveau au choix de l’élève</option>`+[1,2,3,4].map(k=>`<option value="${k}" ${m.lv===k?'selected':''}>${EX[m.id]&&EX[m.id].levels[k-1]?esc(EX[m.id].levels[k-1].id+' · '+EX[m.id].levels[k-1].label):'Niveau imposé N'+k}</option>`).join('');
+const moveRow=(p,m,i,n)=>`<div class="mv row"><select data-f="mvid" data-p="${p}" data-i="${i}" aria-label="Mouvement">${exOpts(m.id)}</select><select data-f="mvlv" data-p="${p}" data-i="${i}" aria-label="Niveau">${lvOpts(m)}</select>${p==='emom'?`<span class="mut">REP/min</span>${m.ct.map((v,j)=>`<input type="number" min="1" data-f="ct" data-i="${i}" data-j="${j}" value="${v}" aria-label="Contrat ${j+1}">`).join('')}`:''}${n>1?`<button class="btn s" data-a="mvdel" data-p="${p}" data-i="${i}" aria-label="Retirer ce mouvement">×</button>`:''}</div>`;
+const numF=(lab,f,k,v,mn,mx)=>`<label class="row">${lab} <input type="number" min="${mn}" max="${mx}" data-f="${f}" ${k?`data-k="${k}"`:''} value="${v}"></label>`;
+function wodEditor(d){let h='';
+ if(d.parts.includes('valid')){const n=d.valid.moves.length;h+=`<div class="card"><h3>Validation · Tabata</h3><div class="row" style="margin:6px 0">${numF('Rounds par mouvement','vk','rounds',vr(d),1,8)}${numF('Effort (s)','vk','work',vw(d),5,120)}${numF('Repos (s)','vk','rest',vrest(d),0,120)}</div><p class="mut" style="margin-bottom:6px">${n} mouvement(s) × ${vr(d)} rounds = ${n*vr(d)} rounds, soit environ ${mmss(n*vr(d)*(vw(d)+vrest(d)))}.</p>${d.valid.moves.map((m,i)=>moveRow('valid',m,i,n)).join('')}${n<6?'<button class="btn s" data-a="mvadd" data-p="valid">+ Ajouter un mouvement</button>':''}</div>`}
+ if(d.parts.includes('emom')){const n=d.emom.moves.length;h+=`<div class="card"><h3>EMOM</h3><div class="row" style="margin:6px 0">${numF('Durée (minutes)','emin','',em(d),1,10)}</div><p class="mut" style="margin-bottom:6px">Chaque minute : ${n} mouvement(s). L’élève choisit un des trois contrats de REP.</p>${d.emom.moves.map((m,i)=>moveRow('emom',m,i,n)).join('')}${n<4?'<button class="btn s" data-a="mvadd" data-p="emom">+ Ajouter un mouvement</button>':''}</div>`}
+ if(d.parts.includes('e2mom'))h+=`<div class="card"><h3>WOD 1 · E2MOM</h3><div class="row" style="margin-top:6px">${numF('Nombre de tours','e2t','',tr(d),1,10)}<label class="row">Durée d’un tour <select data-f="e2s">${[60,90,120,150,180].map(t=>`<option value="${t}" ${ts(d)===t?'selected':''}>${fmtD(t)}</option>`).join('')}</select></label></div><p class="mut" style="margin-top:6px">Soit ${fmtD(tr(d)*ts(d))} au total. Les élèves choisissent leurs mouvements et niveaux (un par famille).</p></div>`;
+ return h}
+function manualCard(c){const g=S.manual?makeGroups(c.pupils.map(p=>p.id),d0().size,'manuel'):null;
+ return `<div class="card"><h3>Groupes composés à la main</h3>${g?g.map((l,i)=>`<p style="margin-top:6px"><b>Groupe ${i+1}</b> <span class="mut">${l.map(id=>esc(pname(id))).join(', ')}</span></p>`).join(''):'<p class="mut">Aucun groupe composé pour l’instant.</p>'}<p style="margin-top:10px"><button class="btn p" data-a="gedit" data-m="draft">${g?'Modifier les groupes':'Composer les groupes'}</button></p></div>`}
+const d0=()=>S.draft;
+let GE=null;
+function geOpen(mode){const c=cls();let g;
+ if(mode==='ses')g=ses().groups;else g=(S.manual||makeGroups(c.pupils.map(p=>p.id),S.draft.size,'alea')).map(l=>l.filter(id=>c.pupils.some(p=>p.id===id))).filter(l=>l.length);
+ const map={};g.forEach((l,i)=>l.forEach(id=>map[id]=i));GE={mode,ng:Math.max(g.length,1),map};geDraw()}
+function geDraw(){const c=cls(),y=$('#ge')?.scrollTop||0,placed=p=>GE.map[p.id]>=0&&GE.map[p.id]<GE.ng,cnt=Array(GE.ng).fill(0);
+ c.pupils.forEach(p=>{if(placed(p))cnt[GE.map[p.id]]++});const un=c.pupils.filter(p=>!placed(p)).length;
+ overlay('ge',`<div style="text-align:left"><div class="head"><h2>Composer les groupes</h2><button class="btn" data-a="geclose">Fermer ✕</button></div>
+ <div class="row" style="margin-bottom:8px"><button class="btn s" data-a="geadd">+ Groupe</button><button class="btn s" data-a="gedel">− Groupe</button><button class="btn s" data-a="gerand">Répartir au hasard</button><button class="btn s" data-a="geclear">Tout retirer</button></div>
+ <p style="margin-bottom:8px">${cnt.map((n,i)=>`<span class="badge ${n>=2?'b3':'b0'}" style="margin-right:4px">Groupe ${i+1} : ${n}</span>`).join('')}${un?`<span class="badge b1">${un} non placé(s)</span>`:''}</p>
+ ${c.pupils.map(p=>`<div class="row" style="justify-content:space-between;border-top:1px solid var(--line);padding:6px 0"><span>${esc(p.n)}</span><select data-f="gesel" data-p="${p.id}" aria-label="Groupe de ${esc(p.n)}"><option value="-1">— non placé</option>${cnt.map((_,i)=>`<option value="${i}" ${GE.map[p.id]===i?'selected':''}>Groupe ${i+1}</option>`).join('')}</select></div>`).join('')}
+ <p class="mut" style="margin:8px 0">Chaque groupe compte au moins 2 élèves : on alterne athlète, puis juge et coach.</p><button class="btn p" style="width:100%" data-a="gesave">Enregistrer les groupes</button></div>`);
+ if($('#ge'))$('#ge').scrollTop=y}
+function geClick(a){const c=cls();
+ if(a==='gedit'){geOpen(GE_M);return}
+ if(a==='geclose'){GE=null;closeOv('#ge');return}
+ if(a==='geadd'){if(GE.ng<12)GE.ng++}
+ else if(a==='gedel'){if(GE.ng>1){GE.ng--;for(const k in GE.map)if(GE.map[k]>=GE.ng)GE.map[k]=-1}}
+ else if(a==='geclear')GE.map={};
+ else if(a==='gerand'){const ids=c.pupils.map(p=>p.id);for(let i=ids.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[ids[i],ids[j]]=[ids[j],ids[i]]}GE.map={};ids.forEach((id,i)=>GE.map[id]=i%GE.ng)}
+ else if(a==='gesave'){const g=Array.from({length:GE.ng},()=>[]);let un=0;c.pupils.forEach(p=>{const i=GE.map[p.id];if(i>=0&&i<GE.ng)g[i].push(p.id);else un++});
+  if(un){toast(un+' élève(s) non placé(s).');return}
+  const gg=g.filter(l=>l.length);if(gg.some(l=>l.length<2)){toast('Chaque groupe doit compter au moins 2 élèves.');return}
+  if(GE.mode==='ses'){const s=ses();if(Object.keys(s.res).length&&!confirm('Des résultats existent déjà. Ils sont conservés, mais les groupes changent. Continuer ?'))return;s.groups=gg}
+  else{S.manual=gg;S.draft.compo='manuel'}
+  save();GE=null;closeOv('#ge');render();return}
+ geDraw()}
+let GE_M='draft';
 function viewSeance(c){
  const d=S.draft,L=LESSONS[d.lesson-1];
- const names=['Leçon','WOD','Contrat','Groupes','En classe'],subs=['L'+d.lesson,d.parts.length+' partie(s)','Phase '+d.phase,'Par '+d.size,d.tab?'Tablettes':'Sans tablette'];
+ const names=['Leçon','WOD','Contrat','Groupes','En classe'],subs=['L'+d.lesson,d.parts.length+' partie(s)','Phase '+d.phase,(d.compo==='manuel'?'À la main':'Par '+d.size),d.tab?'Tablettes':'Sans tablette'];
  let h=`<p class="mut" style="margin-bottom:8px">Préparez la séance en cinq étapes ; tout reste modifiable. Classe : <b>${esc(c.name)}</b>, ${c.pupils.length} élèves.</p><div class="steps">${names.map((n,i)=>`<button class="step ${step===i+1?'on':''}" data-a="step" data-v="${i+1}"><i>${i+1}</i><span style="max-width:none"><b>${n}</b><span>${subs[i]}</span></span></button>`).join('')}</div>`;
  if(step===1)h+=`<div class="card"><h2>Leçon du cycle</h2><div class="tiles">${LESSONS.map(l=>`<button class="tile ${d.lesson===l.n?'on':''}" data-a="lesson" data-v="${l.n}"><b>Leçon ${l.n}${l.evalu?' · éval':''}</b>${esc(l.t)}<div class="mut">${l.parts.map(p=>PARTS[p].n).join(' + ')}</div></button>`).join('')}</div></div>`;
  if(step===2){h+=`<div class="card"><h2>Les WOD de la séance</h2><p class="mut" style="margin-bottom:8px">Touchez pour ajouter ou retirer une partie.</p><div class="tiles">${Object.entries(PARTS).map(([k,p])=>{const ok=(k!=='valid'||L.valid)&&(k!=='emom'||L.emom);return `<button class="tile ${d.parts.includes(k)?'on':''}" data-a="part" data-v="${k}" ${ok?'':'disabled style="opacity:.4"'}><b>${p.n}</b><span class="mut">${p.d}</span></button>`}).join('')}</div></div>
+  <p class="mut" style="margin:10px 2px 0">Réglez chaque WOD pour la classe. Choisir une autre leçon (étape 1) recharge ses réglages d’origine.</p>${wodEditor(d)}
   <div class="card"><h3>Mouvements et démonstrations</h3><p class="mut">Vos vidéos, avec les critères de NO REP.</p>${CATS.map(k=>`<p style="margin-top:8px"><b style="color:${k.color}">${k.name}</b></p><div class="row">${k.exercises.map(e=>`<button class="btn s" data-a="demo" data-v="${e.id}">▶ ${e.name}</button>`).join('')}</div>`).join('')}</div>`}
  if(step===3){h+=`<div class="card"><h2>Le contrat : réussir, avec la manière</h2><p class="mut" style="margin-bottom:8px">La <b>réussite</b> = le contrat de REP (ou le temps). La <b>manière</b> = ne pas dépasser un nombre de NO REP.</p><div class="tiles">${PHASES.map(p=>`<button class="tile ${d.phase===p.n?'on':''}" data-a="phase" data-v="${p.n}"><b>Phase ${p.n} · ${p.t}</b><span class="mut">${p.d}</span></button>`).join('')}</div></div><div class="card"><h3>Seuils de cette séance</h3>`;
   if(d.parts.includes('valid'))h+=`<p class="row" style="margin-top:8px">Validation : <input type="number" min="0" data-f="vmax" value="${d.valid.max}"> NO REP maximum sur le Tabata</p>`;
@@ -2616,7 +2662,7 @@ function viewSeance(c){
   h+='</div>';
   if(d.parts.includes('emom'))h+=`<div class="card"><h3>Contrats EMOM (REP par minute)</h3><div class="scroll"><table><tr><th>Mouvement</th><th>Contrat 1</th><th>Contrat 2</th><th>Contrat 3</th></tr>${d.emom.moves.map((m,i)=>`<tr><td>${moveName(m)}</td>${m.ct.map((v,j)=>`<td><input type="number" min="1" data-f="ct" data-i="${i}" data-j="${j}" value="${v}"></td>`).join('')}</tr>`).join('')}</table></div></div>`;
  }
- if(step===4)h+=`<div class="card"><h2>Groupes</h2><p class="mut">Dans chaque groupe, on alterne : athlète, puis juge et coach.</p><p style="margin:10px 0"><span class="seg">${[2,3,4].map(n=>`<button class="${d.size===n?'on':''}" data-a="size" data-v="${n}">${n} élèves</button>`).join('')}</span></p><p><span class="seg">${[['alea','Aléatoire'],['niveau','Par niveau'],['liste','Ordre de la liste']].map(([k,t])=>`<button class="${d.compo===k?'on':''}" data-a="compo" data-v="${k}">${t}</button>`).join('')}</span></p><p class="mut" style="margin-top:8px">« Par niveau » s’appuie sur les derniers résultats enregistrés.</p></div>`;
+ if(step===4)h+=`<div class="card"><h2>Groupes</h2><p class="mut">Dans chaque groupe, on alterne : athlète, puis juge et coach.</p><p style="margin:10px 0"><span class="seg">${[2,3,4].map(n=>`<button class="${d.size===n?'on':''}" data-a="size" data-v="${n}">${n} élèves</button>`).join('')}</span></p><p><span class="seg">${[['manuel','À la main'],['alea','Aléatoire'],['niveau','Par niveau'],['liste','Ordre de la liste']].map(([k,t])=>`<button class="${d.compo===k?'on':''}" data-a="compo" data-v="${k}">${t}</button>`).join('')}</span></p><p class="mut" style="margin-top:8px">« Par niveau » s’appuie sur les derniers résultats enregistrés. Avec « À la main », vous placez chaque élève de la classe dans le groupe de votre choix.</p></div>${d.compo==='manuel'?manualCard(c):''}`;
  if(step===5)h+=`<div class="card"><h2>Fonctionnement en classe</h2><div class="tiles"><button class="tile ${!d.tab?'on':''}" data-a="tabm" data-v="0"><b>Un seul appareil</b><span class="mut">Vous saisissez, ou les juges se passent votre tablette. Ou fiches papier.</span></button><button class="tile ${d.tab?'on':''}" data-a="tabm" data-v="1"><b>Une tablette par groupe</b><span class="mut">Chaque groupe scanne son QR code, juge sur place et vous renvoie ses résultats par QR code.</span></button></div></div>`;
  return h;
 }
@@ -2630,7 +2676,7 @@ function groupCard(s,g,gi,names){
 }
 function viewWod(c){
  const s=ses();if(!s)return `<div class="card"><h2>Aucune séance lancée</h2><p class="mut">Préparez-la dans l’onglet Séance.</p><p style="margin-top:10px"><button class="btn p" data-a="go" data-v="seance">Préparer une séance</button></p></div>`;
- return `<div class="row" style="justify-content:space-between;margin-bottom:10px"><div><h2>Leçon ${s.cfg.lesson} · ${frd(s.date)}</h2><span class="mut">Phase ${s.cfg.phase} · ${s.cfg.parts.map(p=>PARTS[p].n).join(' + ')}</span></div><div class="row">${s.cfg.parts.map(p=>p==='team'?'':`<button class="btn" data-a="clock" data-p="${p}">⏱ Chrono ${p==='valid'?'Tabata':p==='emom'?'EMOM':'E2MOM'}</button>`).join('')}<button class="btn" data-a="regroup">Nouveaux groupes</button></div></div>`+
+ return `<div class="row" style="justify-content:space-between;margin-bottom:10px"><div><h2>Leçon ${s.cfg.lesson} · ${frd(s.date)}</h2><span class="mut">Phase ${s.cfg.phase} · ${s.cfg.parts.map(p=>PARTS[p].n).join(' + ')}</span></div><div class="row">${s.cfg.parts.map(p=>p==='team'?'':`<button class="btn" data-a="clock" data-p="${p}">⏱ Chrono ${p==='valid'?'Tabata':p==='emom'?'EMOM':'E2MOM'}</button>`).join('')}<button class="btn" data-a="gedit" data-m="ses">Modifier les groupes</button><button class="btn" data-a="regroup">Nouveaux groupes</button></div></div>`+
  s.groups.map((g,i)=>groupCard(s,g,i,id=>pname(id))).join('')+
  (s.cfg.tab?`<div class="card"><h3>Recevoir une tablette</h3><p class="mut">Scannez le QR code de retour avec cet appareil, ou collez ici le code copié sur la tablette.</p><textarea id="paste" placeholder="Code de la tablette"></textarea><button class="btn" data-a="paste">Ajouter les résultats</button></div>`:'');
 }
@@ -2658,7 +2704,7 @@ function viewSuivi(c){
 function viewPrincipe(){return `<div class="card"><h2>Pourquoi « avec la manière » ?</h2><p>Faire beaucoup de répétitions ne suffit pas : des répétitions mal faites n’apprennent rien et exposent aux blessures. On garde le défi (le contrat de REP, le chrono) et on regarde aussi <b>comment</b> il est réalisé.</p><table style="margin-top:10px"><tr><th></th><th>NO REP sous le seuil</th><th>NO REP au-dessus</th></tr><tr><th>Contrat tenu</th><td><span class="badge b3">${RES[3]}</span></td><td><span class="badge b2">${RES[2]}</span></td></tr><tr><th>Contrat manqué</th><td><span class="badge b1">${RES[1]}</span></td><td><span class="badge b0">${RES[0]}</span></td></tr></table></div>
 <div class="card"><h2>Trois phases</h2>${PHASES.map(p=>`<p style="margin-top:6px"><b>Phase ${p.n} · ${p.t}.</b> ${p.d}</p>`).join('')}<p class="mut" style="margin-top:8px">Les seuils proposés par défaut sont modifiables à l’étape « Contrat ».</p></div>
 <div class="card"><h2>Les rôles</h2><p><b>Athlète</b> : choisit son niveau et son contrat, réalise le WOD.</p><p><b>Juge-coach</b> : compte, touche le critère non respecté à chaque NO REP, puis donne le point à corriger. L’application le lui affiche à la fin.</p></div>
-<div class="card"><h2>Barème d’évaluation (fiche Year 9)</h2><div class="scroll"><table><tr><th>Indicateur</th>${TXT.map(t=>`<th>${t}</th>`).join('')}</tr><tr><td>NO REP par WOD</td><td>10 et +</td><td>5 à 9</td><td>2 à 4</td><td>1 ou 0</td></tr><tr><td>Temps Team WOD</td><td>plus de 4’30</td><td>3’15 à 4’30</td><td>2’30 à 3’15</td><td>2’30 ou moins</td></tr><tr><td>REP WOD 1</td><td>moins de 200</td><td>200 à 299</td><td>300 à 400</td><td>plus de 400</td></tr><tr><td>Niveaux choisis (somme)</td><td>6 et moins</td><td>7 à 11</td><td>12 à 14</td><td>15 et +</td></tr></table></div></div>
+<div class="card"><h2>Barème d’évaluation (repris de la fiche Year 9, à adapter à la classe)</h2><div class="scroll"><table><tr><th>Indicateur</th>${TXT.map(t=>`<th>${t}</th>`).join('')}</tr><tr><td>NO REP par WOD</td><td>10 et +</td><td>5 à 9</td><td>2 à 4</td><td>1 ou 0</td></tr><tr><td>Temps Team WOD</td><td>plus de 4’30</td><td>3’15 à 4’30</td><td>2’30 à 3’15</td><td>2’30 ou moins</td></tr><tr><td>REP WOD 1</td><td>moins de 200</td><td>200 à 299</td><td>300 à 400</td><td>plus de 400</td></tr><tr><td>Niveaux choisis (somme)</td><td>6 et moins</td><td>7 à 11</td><td>12 à 14</td><td>15 et +</td></tr></table></div></div>
 <p class="mut">Démarche inspirée de « gagner ou perdre avec la manière » (N. Mascret, badminton) et de sa mise en application par Christophe Honthaas (EPS Mania), adaptée ici au cross fitness.</p>`}
 function viewEleves(c){return `<div class="card"><h2>${esc(c.name)}</h2><p class="mut">${c.pupils.length} élèves. Les prénoms restent sur cet appareil. Un prénom et une initiale suffisent.</p><div class="row" style="margin:10px 0">${c.pupils.map(p=>`<button class="btn s" data-a="delp" data-v="${p.id}" title="Retirer">${esc(p.n)} ×</button>`).join('')}</div><textarea id="names" placeholder="Collez une liste : un élève par ligne"></textarea><div class="row"><button class="btn p" data-a="addp">Ajouter ces élèves</button><label class="btn">Importer un CSV<input type="file" accept=".csv,.txt" data-f="csvin" hidden></label></div></div>
 <div class="card"><h3>Classes</h3><div class="row" style="margin-top:8px"><input id="newc" placeholder="Nom de la classe (ex. 9B)"><button class="btn" data-a="newc">Créer</button><button class="btn" data-a="renc">Renommer celle-ci</button><button class="btn" data-a="delc">Supprimer « ${esc(c.name)} »</button></div></div>`}
@@ -2670,9 +2716,9 @@ function prefOf(id){return TAB?(TAB.pref[id]=TAB.pref[id]||{}):((cls().pupils.fi
 function setPref(id,o){if(TAB){Object.assign(prefOf(id),o);return}const p=cls().pupils.find(p=>p.id===id);if(p)p.pref=Object.assign(p.pref||{},o)}
 const freeList=m=>m.id==='*L1'?['squat','mountain-climber','jumping-jack']:m.id==='*'?Object.keys(EX):[m.id];
 function newRes(p,key){const s=ctx(),cfg=s.cfg,pref=prefOf(key.split('+')[0]),lv=id=>(pref[id]||1);
- if(p==='valid'){const mv=cfg.valid.moves.map(m=>freeList(m)[0]);return{mv,lv:cfg.valid.moves.map((m,i)=>m.lv||lv(mv[i])),r:Array.from({length:mv.length*4},()=>({nr:{}})),i:0,started:false,done:false}}
- if(p==='emom'){const mv=cfg.emom.moves.map(m=>freeList(m)[0]);return{mv,lv:mv.map(lv),ct:0,plan:cfg.emom.moves.map(m=>m.ct[0]),r:Array.from({length:5},()=>({got:null,nr:{}})),i:0,started:false,done:false}}
- if(p==='e2mom'){const mv=CATS.map(c=>(pref.wod&&pref.wod[c.id])||c.exercises[0].id);return{mv,lv:mv.map(lv),rp:[10,10,10,10],r:Array.from({length:7},()=>({got:null,nr:{}})),i:0,started:false,done:false}}
+ if(p==='valid'){const mv=cfg.valid.moves.map(m=>freeList(m)[0]);return{mv,lv:cfg.valid.moves.map((m,i)=>m.lv||lv(mv[i])),rpm:vr(cfg),r:Array.from({length:mv.length*vr(cfg)},()=>({nr:{}})),i:0,started:false,done:false}}
+ if(p==='emom'){const mv=cfg.emom.moves.map(m=>freeList(m)[0]);return{mv,lv:mv.map((id,i)=>cfg.emom.moves[i].lv||lv(id)),ct:0,plan:cfg.emom.moves.map(m=>m.ct[0]),r:Array.from({length:em(cfg)},()=>({got:null,nr:{}})),i:0,started:false,done:false}}
+ if(p==='e2mom'){const mv=CATS.map(c=>(pref.wod&&pref.wod[c.id])||c.exercises[0].id);return{mv,lv:mv.map(lv),rp:[10,10,10,10],r:Array.from({length:tr(cfg)},()=>({got:null,nr:{}})),i:0,started:false,done:false}}
  const mv=CATS.map(c=>(pref.wod&&pref.wod[c.id])||c.exercises[0].id),n=key.split('+').length;return{mv,reps:CATS.map(()=>Array(n).fill(0)),nr:Array(n).fill(0),ms:0,hist:[],started:false,done:false}
 }
 function openJudge(p,key){const s=ctx();s.res[p]=s.res[p]||{};J={p,key,r:s.res[p][key]||newRes(p,key),t0:null,kind:p,clk:{t0:null,acc:0}};ckLast='';J.r.seuil=J.r.seuil??s.cfg.nr[p];drawJudge()}
@@ -2682,14 +2728,17 @@ const mvSel=(i,list,r)=>list.length>1?`<select data-f="jmv" data-i="${i}">${list
 const demoBtn=(id,lv)=>`<button class="btn s" data-a="demo" data-v="${id}" data-l="${lv}">▶</button>`;
 function setup(){const{p,r,key}=J,cfg=ctx().cfg;let h='<div class="card"><h3>Mon projet</h3>';
  if(p==='valid')h+=cfg.valid.moves.map((m,i)=>`<div class="mv row">${mvSel(i,freeList(m),r)} ${m.lv?`<span class="badge b1">Niveau imposé N${m.lv}</span>`:lvSel(i,r)} ${demoBtn(r.mv[i],r.lv[i])}</div>`).join('');
- if(p==='emom')h+=cfg.emom.moves.map((m,i)=>`<div class="mv row">${mvSel(i,freeList(m),r)} ${lvSel(i,r)} ${demoBtn(r.mv[i],r.lv[i])}<span class="mut">${r.plan[i]} REP / min</span></div>`).join('')+`<p><b>Mon contrat (REP par minute)</b></p><p class="seg">${[0,1,2].map(j=>`<button class="${r.ct===j?'on':''}" data-a="jct" data-v="${j}">${sum(cfg.emom.moves.map(m=>m.ct[j]))} REP</button>`).join('')}</p>`;
+ if(p==='emom')h+=cfg.emom.moves.map((m,i)=>`<div class="mv row">${mvSel(i,freeList(m),r)} ${m.lv?`<span class="badge b1">Niveau imposé N${m.lv}</span>`:lvSel(i,r)} ${demoBtn(r.mv[i],r.lv[i])}<span class="mut">${r.plan[i]} REP / min</span></div>`).join('')+`<p><b>Mon contrat (REP par minute)</b></p><p class="seg">${[0,1,2].map(j=>`<button class="${r.ct===j?'on':''}" data-a="jct" data-v="${j}">${sum(cfg.emom.moves.map(m=>m.ct[j]))} REP</button>`).join('')}</p>`;
  if(p==='e2mom'){const tot=sum(r.rp);h+=CATS.map((c,i)=>`<div class="mv row"><b style="color:${c.color}">${c.name}</b>${mvSel(i,c.exercises.map(e=>e.id),r)} ${lvSel(i,r)} ${demoBtn(r.mv[i],r.lv[i])}<label class="row">REP <input type="number" min="5" max="45" data-f="jrp" data-i="${i}" value="${r.rp[i]}"></label></div>`).join('')+`<p>Total par tour : <b>${tot} REP</b> <span class="mut">(entre 30 et 60, 5 minimum par mouvement)</span> · somme des niveaux ${sum(r.lv)}</p>`}
  if(p==='team')h+=CATS.map((c,i)=>`<div class="mv row"><b style="color:${c.color}">${c.name}</b>${mvSel(i,c.exercises.map(e=>e.id),r)} ${demoBtn(r.mv[i],1)}</div>`).join('');
  if(cfg.phase===2&&p!=='valid')h+=`<p class="row" style="margin-top:8px"><b>Mon seuil de NO REP</b> <input type="number" min="${Math.max(0,cfg.nr[p]-3)}" max="${cfg.nr[p]+3}" data-f="jseuil" value="${r.seuil}"> <span class="mut">entre ${Math.max(0,cfg.nr[p]-3)} et ${cfg.nr[p]+3}</span></p>`;
  const bad=p==='e2mom'&&(sum(r.rp)<30||sum(r.rp)>60||r.rp.some(v=>v<5));
  return h+`</div><button class="btn p" style="width:100%;font-size:1.1rem" data-a="jstart" ${bad?'disabled':''}>Commencer à juger</button>`;
 }
-function nrButtons(i,mi,ex){const x=J.r.r[i];return ex.norep.map((c,ci)=>`<button class="nr" data-a="nr" data-k="${mi}-${ci}">NO REP · ${esc(c)}<span>${x.nr[mi+'-'+ci]||0}</span></button>`).join('')}
+function nrButtons(i,mi,ex){const x=J.r.r[i];return ex.norep.map((c,ci)=>{const k=mi+'-'+ci,v=x.nr[k]||0;return `<div class="nrl"><button class="nr" data-a="nr" data-k="${k}">NO REP · ${esc(c)}<span>${v}</span></button>${v?`<button class="btn nrm" data-a="nrm" data-k="${k}" aria-label="Retirer un NO REP : ${esc(c)}">−1</button>`:''}</div>`}).join('')}
+function undoBar(){const r=J.r,h=(r.hist||[]).at(-1),tour=J.p==='valid'?'round':J.p==='emom'?'minute':'tour';if(!h)return'';
+ let t;if(h[0]==='nr'){const[mi,ci]=h[2].split('-').map(Number),ex=EX[J.p==='valid'?r.mv[Math.floor(h[1]/(r.rpm||4))]:r.mv[mi]];t='NO REP « '+((ex&&ex.norep[ci])||'?')+' »'}else t='REP validées';
+ return `<p style="text-align:center;margin:6px 0"><button class="btn undo" data-a="undo">↶ Annuler : ${esc(t)} (${tour} ${h[1]+1})</button></p>`}
 function drawJudge(){
  closeOv('#judge');if(!J)return;const{p,r,key}=J,cfg=ctx().cfg,ids=key.split('+');
  let h=`<div class="head"><div><h2>${ids.map(i=>esc(nameOf(i))).join(' + ')}</h2><span class="mut">${PARTS[p].n}${p==='valid'?' · '+cfg.valid.max+' NO REP maximum':' · contrat manière : '+r.seuil+' NO REP maximum'}</span></div><button class="btn" data-a="jclose">Fermer ✕</button></div>`;
@@ -2702,7 +2751,9 @@ function drawJudge(){
   if(p!=='valid'){const m=r.r.findIndex((y,k)=>k<i&&y.got==null);if(m>=0)h+=`<p style="text-align:center;margin-top:6px"><button class="btn s" data-a="round" data-v="${m}">⚠ ${p==='emom'?'Minute':'Tour'} ${m+1} à valider</button></p>`}
   h+=`<div class="dots">${r.r.map((y,k)=>{const plan=p==='emom'?sum(r.plan):p==='e2mom'?sum(r.rp):0;return `<button class="${k===i?'on':''} ${p!=='valid'&&y.got!=null?(y.got>=plan?'done':'miss'):''}" data-a="round" data-v="${k}">${k+1}</button>`}).join('')}</div>
   <p style="text-align:center">NO REP : <b>${nr}</b> / ${p==='valid'?cfg.valid.max:r.seuil} <span class="badge ${nr<=(p==='valid'?cfg.valid.max:r.seuil)?'b3':'b0'}">${nr<=(p==='valid'?cfg.valid.max:r.seuil)?'dans la manière':'seuil dépassé'}</span></p>`;
-  if(p==='valid'){const mi=Math.floor(i/4),e=EX[r.mv[mi]];h+=`<div class="card"><h3>Round ${i+1} / ${n} · ${e.name} N${r.lv[mi]} ${demoBtn(e.id,r.lv[mi])}</h3>${nrButtons(i,mi,e)}</div><div class="row">${i?'<button class="btn" data-a="round" data-v="'+(i-1)+'">← Round précédent</button>':''}<button class="btn p ok" style="flex:1" data-a="vnext">${i<n-1?'Round suivant →':'Terminer le Tabata'}</button></div>`}
+  h+=undoBar();
+  if(p!=='valid'&&r.r.every(y=>y.got!=null))h+=`<p style="margin-bottom:8px"><button class="btn p" style="width:100%" data-a="end">Terminer le WOD et voir le résultat</button></p>`;
+  if(p==='valid'){const mi=Math.floor(i/(r.rpm||4)),e=EX[r.mv[mi]];h+=`<div class="card"><h3>Round ${i+1} / ${n} · ${e.name} N${r.lv[mi]} ${demoBtn(e.id,r.lv[mi])}</h3>${nrButtons(i,mi,e)}</div><div class="row">${i?'<button class="btn" data-a="round" data-v="'+(i-1)+'">← Round précédent</button>':''}<button class="btn p ok" style="flex:1" data-a="vnext">${i<n-1?'Round suivant →':'Terminer le Tabata'}</button></div>`}
   else{const plan=p==='emom'?r.plan:r.rp,tot=sum(plan);h+=`<h3 style="text-align:center;margin:6px 0">${p==='emom'?'Minute':'Tour'} ${i+1} / ${n} · ${tot} REP à faire</h3>${r.mv.map((id,mi)=>{const e=EX[id];return `<div class="card"><h3>${e.name} N${r.lv[mi]} · ${plan[mi]} REP ${demoBtn(id,r.lv[mi])}</h3>${nrButtons(i,mi,e)}</div>`}).join('')}
    <div class="card"><button class="btn ok" style="width:100%" data-a="got" data-v="${tot}">✓ ${tot} REP faites dans le temps</button><div class="row" style="margin-top:8px;justify-content:center"><span>Pas fini ?</span><input type="number" id="gotn" min="0" max="${tot}" value="${x.got!=null&&x.got<tot?x.got:''}" placeholder="REP"><button class="btn" data-a="gotn">Valider les REP faites</button></div></div>`}
  }
@@ -2710,21 +2761,22 @@ function drawJudge(){
 }
 function teamScreen(){const r=J.r,ids=J.key.split('+');let fi=r.reps.findIndex(a=>sum(a)<100);if(fi<0)fi=3;const done=sum(r.reps[fi]),tot=sum(r.reps.map(sum)),e=EX[r.mv[fi]],c=CATS[fi];
  return `<div class="big" id="tt">${mmss((r.ms+(J.t0?Date.now()-J.t0:0))/1000)}</div><p style="text-align:center"><button class="btn d" data-a="ttoggle">${J.t0?'⏸ Pause':'▶ '+(r.ms?'Reprendre':'Top départ')}</button></p><div class="prog"><i style="width:${tot/4}%"></i></div><p class="mut" style="text-align:center">${tot} / 400 REP · NO REP ${sum(r.nr)} / ${r.seuil}</p>
- <div class="card"><h3 style="color:${c.color}">${c.name} · ${e.name} · ${done<50?'ALLER '+done+' / 50':'RETOUR '+(done-50)+' / 50'}</h3><p class="mut">NO REP si : ${e.norep.map(esc).join(' · ')}</p>${ids.map((id,a)=>`<p style="margin-top:10px"><b>${esc(nameOf(id))}</b> <span class="mut">${r.reps[fi][a]} REP ici · ${r.nr[a]} NO REP</span></p><div class="row"><button class="btn tap" data-a="rep" data-i="${a}" data-v="1">+1</button><button class="btn tap d" data-a="rep" data-i="${a}" data-v="5">+5</button><button class="btn tap" style="background:var(--rbg);color:var(--r)" data-a="tnr" data-i="${a}">NO REP</button></div>`).join('')}</div>
+ <div class="card"><h3 style="color:${c.color}">${c.name} · ${e.name} · ${done<50?'ALLER '+done+' / 50':'RETOUR '+(done-50)+' / 50'}</h3><p class="mut">NO REP si : ${e.norep.map(esc).join(' · ')}</p>${ids.map((id,a)=>`<p style="margin-top:10px"><b>${esc(nameOf(id))}</b> <span class="mut">${r.reps[fi][a]} REP ici · ${r.nr[a]} NO REP</span></p><div class="row"><button class="btn tap" data-a="rep" data-i="${a}" data-v="1">+1</button><button class="btn tap d" data-a="rep" data-i="${a}" data-v="5">+5</button><button class="btn tap" style="background:var(--rbg);color:var(--r)" data-a="tnr" data-i="${a}">NO REP</button>${r.nr[a]?`<button class="btn nrm" data-a="tnrm" data-i="${a}">−1 NO REP</button>`:''}</div>`).join('')}</div>
  <div class="row"><button class="btn" data-a="undo">↶ Annuler</button><button class="btn" data-a="tstop" style="margin-left:auto">Arrêter le WOD ici</button></div>`}
 function bilan(){const{p,r}=J,cfg=ctx().cfg,e=evalPart(p,r,cfg),f=faults(p,r);
  return `<div class="card" style="text-align:center"><span class="badge b${p==='valid'?(e.ok?3:0):e.code}" style="font-size:1.2rem">${e.label}</span><p style="margin-top:8px">${e.main}</p></div>
  ${f.length?`<div class="card"><h3>NO REP relevés</h3><table>${f.map(x=>`<tr><td>${x.ex.name} : ${esc(x.c)}</td><td><b>${x.v}</b></td></tr>`).join('')}</table></div>`:''}
  ${p!=='team'?`<div class="card"><h3>Le mot du juge-coach</h3><p>${esc(advice(p,r,e))}</p></div>`:''}
+ <p style="margin-bottom:8px"><button class="btn" style="width:100%" data-a="reopen">↶ Revenir en arrière pour corriger un relevé</button></p>
  <div class="row"><button class="btn p" style="flex:1" data-a="jclose">Terminer</button><button class="btn" data-a="redo">${p==='valid'&&!e.ok?'Nouvel essai':'Recommencer'}</button></div>`}
 function finish(){const{r,p}=J;r.done=true;const id=J.key.split('+');id.forEach(u=>{const o={};r.mv.forEach((m,i)=>{if(r.lv)o[m]=r.lv[i]});if(p==='e2mom'||p==='team'){o.wod={};CATS.forEach((c,i)=>o.wod[c.id]=r.mv[i])}setPref(u,o)})}
 
 /* ---------- chrono classe ---------- */
 let AC=null;function beep(f=880,d=.18){try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();const o=AC.createOscillator(),g=AC.createGain();o.frequency.value=f;g.gain.value=.25;o.connect(g);g.connect(AC.destination);o.start();o.stop(AC.currentTime+d)}catch(e){}}
-function openClock(p){const cfg=ses().cfg;const seq=[];if(p==='valid')for(let i=0;i<cfg.valid.moves.length*4;i++){seq.push({t:20,l:'EFFORT',n:i+1});seq.push({t:10,l:'REPOS',n:i+1})}else for(let i=0;i<(p==='emom'?5:7);i++)seq.push({t:p==='emom'?60:120,l:p==='emom'?'MINUTE':'TOUR',n:i+1});
+function openClock(p){const cfg=ses().cfg;const seq=[];if(p==='valid')for(let i=0;i<cfg.valid.moves.length*vr(cfg);i++){seq.push({t:vw(cfg),l:'EFFORT',n:i+1});if(vrest(cfg))seq.push({t:vrest(cfg),l:'REPOS',n:i+1})}else for(let i=0;i<(p==='emom'?em(cfg):tr(cfg));i++)seq.push({t:p==='emom'?60:ts(cfg),l:p==='emom'?'MINUTE':'TOUR',n:i+1});
  const d=document.createElement('div');d.className='ov';d.id='clock';d.style.cssText='background:#111;color:#fff;display:flex;flex-direction:column;justify-content:center;align-items:center';
  d.innerHTML=`<div id="cl" class="big" style="font-size:2rem">Prêts ?</div><div id="cv" class="big" style="font-size:30vmin">0’10</div><div class="row" style="margin-top:20px"><button class="btn p" data-a="cstop">Fermer</button></div>`;document.body.appendChild(d);
- const all=[{t:10,l:'PRÊTS ?',n:0},...seq],total=p==='valid'?seq.length/2:seq.length;let t0=Date.now(),lastI=-1,lastS=-1;
+ const all=[{t:10,l:'PRÊTS ?',n:0},...seq],total=p==='valid'?cfg.valid.moves.length*vr(cfg):seq.length;let t0=Date.now(),lastI=-1,lastS=-1;
  const tick=()=>{let el=(Date.now()-t0)/1000,i=0;while(i<all.length&&el>=all[i].t){el-=all[i].t;i++}
   if(i>=all.length){$('#cl').textContent='Terminé';$('#cv').textContent='✓';beep(440,1);clearInterval(ticker);return}
   const left=Math.ceil(all[i].t-el);if(i!==lastI){if(i)beep(1200,.5);lastI=i;d.style.background=all[i].l==='REPOS'?'#0b3d2a':'#111'}else if(left<=3&&left!==lastS)beep();lastS=left;
@@ -2734,12 +2786,12 @@ setInterval(()=>{if(J&&J.t0&&$('#tt'))$('#tt').textContent=mmss((J.r.ms+Date.now
 
 /* ---------- chrono intégré à l'écran du juge ---------- */
 const CKINDS={valid:'TABATA',emom:'EMOM',e2mom:'E2MOM'};
-function ckSeq(){const k=J.kind,q=[{t:10,l:'PRÊTS ?',n:0}],tot=k==='valid'?(J.p==='valid'?J.r.r.length:8):k==='emom'?5:7;
- for(let i=1;i<=tot;i++){if(k==='valid'){q.push({t:20,l:'EFFORT',n:i});q.push({t:10,l:'REPOS',n:i})}else q.push({t:k==='emom'?60:120,l:k==='emom'?'MINUTE':'TOUR',n:i})}
+function ckSeq(){const cf=ctx().cfg,k=J.kind,q=[{t:10,l:'PRÊTS ?',n:0}],tot=k==='valid'?(J.p==='valid'?J.r.r.length:(cf.valid?cf.valid.moves.length*vr(cf):8)):k==='emom'?em(cf):tr(cf);
+ for(let i=1;i<=tot;i++){if(k==='valid'){q.push({t:vw(cf),l:'EFFORT',n:i});if(vrest(cf))q.push({t:vrest(cf),l:'REPOS',n:i})}else q.push({t:k==='emom'?60:ts(cf),l:k==='emom'?'MINUTE':'TOUR',n:i})}
  return{q,tot}}
 function ckNow(){const{q,tot}=ckSeq();let el=(J.clk.acc+(J.clk.t0?Date.now()-J.clk.t0:0))/1000,i=0;while(i<q.length&&el>=q[i].t){el-=q[i].t;i++}
  return i>=q.length?{end:true,i,tot}:{i,tot,seg:q[i],left:Math.ceil(q[i].t-el)}}
-function ckText(c){if(c.end)return['Terminé','✓'];if(!J.clk.t0&&!J.clk.acc)return[CKINDS[J.kind]+' · '+(J.kind==='valid'?'20 s / 10 s × ':J.kind==='emom'?'1 min × ':'2 min × ')+c.tot,mmss(J.kind==='valid'?20:J.kind==='emom'?60:120)];
+function ckText(c){if(c.end)return['Terminé','✓'];if(!J.clk.t0&&!J.clk.acc)return[CKINDS[J.kind]+' · '+(J.kind==='valid'?vw(ctx().cfg)+' s / '+vrest(ctx().cfg)+' s × ':J.kind==='emom'?'1 min × ':fmtD(ts(ctx().cfg))+' × ')+c.tot,mmss(J.kind==='valid'?vw(ctx().cfg):J.kind==='emom'?60:ts(ctx().cfg))];
  return[c.seg.l+(c.seg.n?' '+c.seg.n+' / '+c.tot:''),mmss(c.left)]}
 function ckBar(){const c=ckNow(),[l,v]=ckText(c);
  return `<div class="clk ${c.seg&&c.seg.l==='REPOS'&&(J.clk.t0||J.clk.acc)?'rest':''}" id="jclk"><p class="seg">${Object.entries(CKINDS).map(([k,n])=>`<button class="${J.kind===k?'on':''}" data-a="ck" data-v="${k}">${n}</button>`).join('')}</p>
@@ -2779,13 +2831,16 @@ function cleanRes(p,r){const nums=a=>Array.isArray(a)?a.map(x=>num(x)):[];
  if(!Array.isArray(r.mv)||!r.mv.every(id=>Object.hasOwn(EX,id)))return false;
  r.seuil=num(r.seuil);if(r.lv)r.lv=nums(r.lv);if(r.rp)r.rp=nums(r.rp);if(r.plan)r.plan=nums(r.plan);
  if(p==='team'){if(!Array.isArray(r.reps)||!Array.isArray(r.nr))return false;r.reps=r.reps.map(nums);r.nr=nums(r.nr);r.ms=num(r.ms);r.hist=[];return true}
- if(!Array.isArray(r.r))return false;r.i=num(r.i);r.ct=num(r.ct);
+ if(!Array.isArray(r.r))return false;r.hist=[];r.i=num(r.i);r.ct=num(r.ct);
  r.r=r.r.map(x=>{const nr={};for(const[k,v]of Object.entries(x&&x.nr||{})){const[mi,ci]=k.split('-').map(Number),id=p==='valid'?r.mv[0]:r.mv[mi];if(/^\d-\d$/.test(k)&&id)nr[k]=num(v)}return{nr,got:x&&x.got!=null?num(x.got):null}});return true}
+const cl2=(x,a,b)=>Math.min(b,Math.max(a,x));
+function cleanMoves(a,max,ct){if(!Array.isArray(a)||!a.length)return null;return a.slice(0,max).map(m=>{const id=m&&(m.id==='*'||m.id==='*L1'||Object.hasOwn(EX,m.id))?m.id:'*',o={id,lv:cl2(num(m&&m.lv)|0,0,4)};if(ct)o.ct=[0,1,2].map(j=>Math.max(1,num(m&&m.ct&&m.ct[j],8)));return o})}
 function cleanCfg(c){const d=cfgFor(Math.min(6,Math.max(1,num(c.lesson,1)|0)),Math.min(3,Math.max(1,num(c.phase,1)|0)));
  d.parts=Object.keys(PARTS).filter(k=>Array.isArray(c.parts)&&c.parts.includes(k)&&(k!=='valid'||d.valid)&&(k!=='emom'||d.emom));
  for(const p in d.nr)d.nr[p]=num(c.nr&&c.nr[p],d.nr[p]);d.tt=num(c.tt,d.tt);d.tab=true;
- if(d.valid)d.valid.max=num(c.valid&&c.valid.max,d.valid.max);
- if(d.emom)d.emom.moves.forEach((m,i)=>m.ct=m.ct.map((v,j)=>num(c.emom?.moves?.[i]?.ct?.[j],v)));return d}
+ if(d.valid){d.valid.max=num(c.valid&&c.valid.max,d.valid.max);d.valid.rounds=cl2(num(c.valid&&c.valid.rounds,4)|0,1,8);d.valid.work=cl2(num(c.valid&&c.valid.work,20)|0,5,120);d.valid.rest=cl2(num(c.valid&&c.valid.rest,10)|0,0,120);d.valid.moves=cleanMoves(c.valid&&c.valid.moves,6,false)||d.valid.moves}
+ d.e2={tours:cl2(num(c.e2&&c.e2.tours,7)|0,1,10),sec:cl2(num(c.e2&&c.e2.sec,120)|0,30,300)};
+ if(d.emom){d.emom.minutes=cl2(num(c.emom&&c.emom.minutes,5)|0,1,10);d.emom.moves=cleanMoves(c.emom&&c.emom.moves,4,true)||d.emom.moves}return d}
 function merge(o){const c=S.classes.find(c=>c.sessions.some(s=>s.id===o.k));if(!c){toast('Séance introuvable sur cet appareil.');return}
  const s=c.sessions.find(s=>s.id===o.k);let n=0;for(const[p,m]of Object.entries(o.res)){if(!PARTS[p])continue;s.res[p]=s.res[p]||{};for(const[k,r]of Object.entries(m))if(/^[a-z0-9]+(\+[a-z0-9]+)*$/.test(k)&&r&&r.done&&cleanRes(p,r)){s.res[p][k]=r;n++}}
  S.cur=c.id;c.active=s.id;save();tab='wod';toast(n+' résultat(s) reçu(s)')}
@@ -2810,9 +2865,9 @@ function doPrint(){printed=false;try{window.print()}catch(e){}setTimeout(()=>{if
 const paperDoc=()=>'<!DOCTYPE html><html lang="fr"><head><meta charset="utf-8"><title>Fiches WOD</title><style>'+PAPER+'@media print{.no{display:none}}</style></head><body><p class="no" style="padding:8mm"><button onclick="print()">Imprimer</button></p>'+$('#print').innerHTML+'</body></html>';
 function sheets(){const d=S.draft,c=cls(),g=makeGroups(c.pupils.map(p=>p.id),d.size,d.compo);
  $('#print').innerHTML=g.map((gr,i)=>gr.map(id=>`<div class="pg"><h2>Leçon ${d.lesson} · Groupe ${i+1} · Athlète : ${esc(pname(id))}</h2><p>Juge-coach : ____________ · Date : ________</p>${d.parts.map(p=>{
-  if(p==='valid')return `<h3>Validation (Tabata) · ${d.valid.max} NO REP maximum</h3><table><tr><th>Mouvement</th><th>R1</th><th>R2</th><th>R3</th><th>R4</th></tr>${d.valid.moves.map(m=>`<tr><td>${moveName(m)} ${m.lv?'N'+m.lv:'N…'}</td><td></td><td></td><td></td><td></td></tr>`).join('')}</table>`;
-  if(p==='emom')return `<h3>EMOM 5 min · ${d.nr.emom} NO REP maximum</h3><table><tr><th>Mouvement (contrats)</th><th>Niveau</th>${[1,2,3,4,5].map(n=>'<th>M'+n+'</th>').join('')}</tr>${d.emom.moves.map(m=>`<tr><td>${moveName(m)} (${m.ct.join(' / ')})</td>${'<td></td>'.repeat(6)}</tr>`).join('')}</table>`;
-  if(p==='e2mom')return `<h3>E2MOM 14 min · ${d.nr.e2mom} NO REP maximum</h3><table><tr><th>Famille</th><th>Mouvement</th><th>Niv.</th><th>REP</th>${[1,2,3,4,5,6,7].map(n=>'<th>R'+n+'</th>').join('')}</tr>${CATS.map(k=>`<tr><td>${k.name}</td>${'<td></td>'.repeat(10)}</tr>`).join('')}</table>`;
+  if(p==='valid')return `<h3>Validation (Tabata) · ${d.valid.max} NO REP maximum</h3><table><tr><th>Mouvement</th>${Array.from({length:vr(d)},(_,k)=>'<th>R'+(k+1)+'</th>').join('')}</tr>${d.valid.moves.map(m=>`<tr><td>${moveName(m)} ${m.lv?'N'+m.lv:'N…'}</td>${'<td></td>'.repeat(vr(d))}</tr>`).join('')}</table>`;
+  if(p==='emom')return `<h3>EMOM ${em(d)} min · ${d.nr.emom} NO REP maximum</h3><table><tr><th>Mouvement (contrats)</th><th>Niveau</th>${Array.from({length:em(d)},(_,k)=>'<th>M'+(k+1)+'</th>').join('')}</tr>${d.emom.moves.map(m=>`<tr><td>${moveName(m)} (${m.ct.join(' / ')})</td>${'<td></td>'.repeat(1+em(d))}</tr>`).join('')}</table>`;
+  if(p==='e2mom')return `<h3>E2MOM ${tr(d)} tours de ${fmtD(ts(d))} · ${d.nr.e2mom} NO REP maximum</h3><table><tr><th>Famille</th><th>Mouvement</th><th>Niv.</th><th>REP</th>${Array.from({length:tr(d)},(_,k)=>'<th>R'+(k+1)+'</th>').join('')}</tr>${CATS.map(k=>`<tr><td>${k.name}</td>${'<td></td>'.repeat(3+tr(d))}</tr>`).join('')}</table>`;
   return `<h3>Team WOD 400 REP · temps à battre ${mmss(d.tt)}</h3><table><tr><th>Famille</th><th>Mouvement</th><th>Mes REP</th><th>REP partenaire</th><th>NO REP</th></tr>${CATS.map(k=>`<tr><td>${k.name} (50 + 50)</td><td></td><td></td><td></td><td></td></tr>`).join('')}</table><p>Temps réalisé : ________</p>`}).join('')}<p style="margin-top:8px">Résultat : ☐ ${RES[3]} ☐ ${RES[2]} ☐ ${RES[1]} ☐ ${RES[0]}</p></div>`).join('')).join('');
  showPrint('Fiches d’observation · leçon '+d.lesson)}
 function printSuivi(){$('#print').innerHTML=`<div class="pg"><h2>${esc(cls().name)}</h2>${viewSuivi(cls())}</div>`;$('#print').querySelectorAll('button,.seg,input,label').forEach(e=>e.remove());$('#print').querySelectorAll('select').forEach(s=>s.replaceWith(document.createTextNode(s.selectedOptions[0].text)));showPrint('Bilan de la classe')}
@@ -2823,12 +2878,16 @@ document.addEventListener('click',ev=>{
  if(el.dataset.tab){tab=el.dataset.tab;render();window.scrollTo(0,0);return}
  const a=el.dataset.a,v=el.dataset.v,d=S.draft,c=cls();
  if(a==='go'){tab=v;render();return}
+ if(a&&a.startsWith('ge')&&a!=='gesel'){if(a==='gedit')GE_M=el.dataset.m;geClick(a);return}
  if(a==='step'){step=+v}
  else if(a==='lesson'){S.draft=Object.assign(cfgFor(+v,+v===6?3:d.phase),{size:d.size,compo:d.compo,tab:d.tab})}
  else if(a==='part'){const i=d.parts.indexOf(v);if(i>=0){if(d.parts.length>1)d.parts.splice(i,1)}else d.parts=Object.keys(PARTS).filter(k=>k===v||d.parts.includes(k))}
  else if(a==='phase'){const P=PHASES[v-1];d.phase=+v;d.nr=clone(P.nr);d.tt=P.tt}
+ else if(a==='mvadd'){const q=el.dataset.p,L=d[q].moves;if(L.length<(q==='valid'?6:4))L.push(q==='emom'?{id:'*',lv:0,ct:[8,10,12]}:{id:'*',lv:0})}
+ else if(a==='mvdel'){const L=d[el.dataset.p].moves;if(L.length>1)L.splice(+el.dataset.i,1)}
  else if(a==='size')d.size=+v; else if(a==='compo')d.compo=v; else if(a==='tabm')d.tab=v==='1';
  else if(a==='launch'){if(c.pupils.length<2){toast('Ajoutez au moins 2 élèves.');return}
+  if(d.compo==='manuel'&&!S.manual){toast('Composez d’abord vos groupes (étape Groupes).');step=4;render();return}
   let s=c.sessions.find(s=>s.date===today()&&s.cfg.lesson===d.lesson&&!Object.keys(s.res).length);
   if(!s){s={id:uid()+uid(),res:{}};c.sessions.push(s)}
   Object.assign(s,{date:today(),cfg:clone(d),groups:makeGroups(c.pupils.map(p=>p.id),d.size,d.compo)});c.active=s.id;tab='wod';window.scrollTo(0,0)}
@@ -2858,32 +2917,40 @@ document.addEventListener('click',ev=>{
   if(a==='jclose'){J=null;closeOv('#judge');render();return}
   else if(a==='jct'){r.ct=+v;r.plan=ctx().cfg.emom.moves.map(m=>m.ct[r.ct])}
   else if(a==='jstart'){r.started=true}
-  else if(a==='nr'){const x=r.r[r.i];x.nr[el.dataset.k]=(x.nr[el.dataset.k]||0)+1;navigator.vibrate?.(40)}
+  else if(a==='nr'){const x=r.r[r.i];x.nr[el.dataset.k]=(x.nr[el.dataset.k]||0)+1;(r.hist=r.hist||[]).push(['nr',r.i,el.dataset.k]);navigator.vibrate?.(40)}
+  else if(a==='nrm'){const x=r.r[r.i],k=el.dataset.k;if(x.nr[k]>0){x.nr[k]--;const h=r.hist||[];for(let j=h.length-1;j>=0;j--)if(h[j][0]==='nr'&&h[j][1]===r.i&&h[j][2]===k){h.splice(j,1);break}}}
+  else if(a==='tnrm'){const i=+el.dataset.i;if(r.nr[i]>0){r.nr[i]--;for(let j=r.hist.length-1;j>=0;j--)if(r.hist[j][0]==='n'&&r.hist[j][1]===i){r.hist.splice(j,1);break}}}
+  else if(a==='end')finish();
+  else if(a==='reopen'){r.done=false;if(J.p==='team'&&sum(r.reps.map(sum))>=400){const h=r.hist.at(-1);if(h&&h[0]==='r'){r.hist.pop();r.reps[h[3]][h[1]]-=h[2]}}}
   else if(a==='round')r.i=+v;
   else if(a==='ck'){if(J.kind!==v){J.kind=v;J.clk={t0:null,acc:0};ckLast=''}}
   else if(a==='cgo'){if(J.clk.t0){J.clk.acc+=Date.now()-J.clk.t0;J.clk.t0=null}else{J.clk.t0=Date.now();beep(880,.15)}}
   else if(a==='crz'){J.clk={t0:null,acc:0};ckLast=''}
   else if(a==='vnext'){if(r.i<r.r.length-1)r.i++;else finish()}
-  else if(a==='got'||a==='gotn'){const tot=sum(J.p==='emom'?r.plan:r.rp);const n=a==='got'?+v:$('#gotn').value===''?null:Math.max(0,Math.min(tot,+$('#gotn').value));if(n==null)return;r.r[r.i].got=n;const next=r.r.findIndex(x=>x.got==null);if(next<0)finish();else r.i=next}
+  else if(a==='got'||a==='gotn'){const tot=sum(J.p==='emom'?r.plan:r.rp);const n=a==='got'?+v:$('#gotn').value===''?null:Math.max(0,Math.min(tot,+$('#gotn').value));if(n==null)return;(r.hist=r.hist||[]).push(['got',r.i,r.r[r.i].got]);r.r[r.i].got=n;const next=r.r.findIndex(x=>x.got==null);if(next<0)finish();else r.i=next}
   else if(a==='redo'){if(!confirm('Effacer ce résultat et recommencer ?'))return;J.r=newRes(J.p,J.key);J.r.seuil=ctx().cfg.nr[J.p];delete ctx().res[J.p][J.key];TAB?saveTab():save();drawJudge();return}
   else if(a==='ttoggle'){if(J.t0){r.ms+=Date.now()-J.t0;J.t0=null}else{J.t0=Date.now();beep(1200,.4)}}
   else if(a==='rep'||a==='tnr'){if(!J.t0){toast('Lancez le chrono d’abord.');return}const i=+el.dataset.i;let fi=r.reps.findIndex(x=>sum(x)<100);if(fi<0)return;
    if(a==='tnr'){r.nr[i]++;r.hist.push(['n',i]);navigator.vibrate?.(40)}else{const before=sum(r.reps[fi]),lim=before<50?50-before:100-before,n=Math.min(+v,lim);r.reps[fi][i]+=n;r.hist.push(['r',i,n,fi]);
     if(sum(r.reps.map(sum))>=400){r.ms+=Date.now()-J.t0;J.t0=null;finish();beep(440,1)}}}
-  else if(a==='undo'){const h=r.hist.pop();if(h){if(h[0]==='n')r.nr[h[1]]--;else r.reps[h[3]][h[1]]-=h[2]}}
+  else if(a==='undo'){const h=(r.hist||[]).pop();if(h){if(h[0]==='n')r.nr[h[1]]--;else if(h[0]==='r')r.reps[h[3]][h[1]]-=h[2];else{r.i=h[1];if(h[0]==='got')r.r[h[1]].got=h[2];else if(r.r[h[1]].nr[h[2]]>0)r.r[h[1]].nr[h[2]]--}}}
   else if(a==='tstop'){if(!confirm('Arrêter le WOD et enregistrer en l’état ?'))return;if(J.t0){r.ms+=Date.now()-J.t0;J.t0=null}finish()}
-  persist();const sc=$('#judge')?.scrollTop||0,keep=a==='nr'||a==='rep'||a==='tnr'||a==='jct'||a==='ck'||a==='cgo'||a==='crz';drawJudge();if(keep)$('#judge').scrollTop=sc;return}
+  persist();const sc=$('#judge')?.scrollTop||0,keep=a==='nr'||a==='nrm'||a==='tnrm'||a==='rep'||a==='tnr'||a==='jct'||a==='ck'||a==='cgo'||a==='crz';drawJudge();if(keep)$('#judge').scrollTop=sc;return}
  save();render();
 });
 document.addEventListener('change',ev=>{
  const el=ev.target,f=el.dataset.f,d=S.draft;
  if(el.id==='cls'){S.cur=el.value;save();render();return}
- if(!f)return;const i=+el.dataset.i,n=Math.max(0,parseInt(el.value,10)||0);
- if(f==='vmax')d.valid.max=n; else if(f==='nr')d.nr[el.dataset.p]=n; else if(f==='tt')d.tt=+el.value; else if(f==='ct')d.emom.moves[i].ct[+el.dataset.j]=Math.max(1,n);
+ if(!f)return;if(f==='gesel'){if(GE){GE.map[el.dataset.p]=+el.value;geDraw()}return}const i=+el.dataset.i,n=Math.max(0,parseInt(el.value,10)||0);
+ const cl=(x,a,b)=>Math.min(b,Math.max(a,x));
+ if(f==='vk'){const k=el.dataset.k;d.valid[k]=k==='rounds'?cl(n,1,8):k==='work'?cl(n,5,120):cl(n,0,120)}
+ else if(f==='mvid')d[el.dataset.p].moves[i].id=el.value; else if(f==='mvlv')d[el.dataset.p].moves[i].lv=+el.value;
+ else if(f==='emin')d.emom.minutes=cl(n,1,10); else if(f==='e2t')(d.e2=d.e2||{}).tours=cl(n,1,10); else if(f==='e2s')(d.e2=d.e2||{}).sec=+el.value;
+ else if(f==='vmax')d.valid.max=n; else if(f==='nr')d.nr[el.dataset.p]=n; else if(f==='tt')d.tt=+el.value; else if(f==='ct')d.emom.moves[i].ct[+el.dataset.j]=Math.max(1,n);
  else if(f==='obs'){const s=cls().sessions.find(s=>s.id===el.dataset.s);s.obs=s.obs||{};(s.obs[el.dataset.i]=s.obs[el.dataset.i]||{})[el.dataset.k]=el.value;save();return}
  else if(f==='csvin'){el.files[0]?.text().then(t=>{const L=t.replace(/^﻿/,'').split(/\r?\n/).filter(x=>x.trim());if(!L.length)return;const sep=L[0].includes(';')?';':',';const rows=L.map(l=>l.split(sep).map(x=>x.replace(/^"|"$/g,'').trim()));const head=rows[0].map(x=>x.toLowerCase());const pi=head.findIndex(x=>/pr[ée]nom/.test(x)),ni=head.findIndex(x=>/^nom|[ée]l[èe]ve/.test(x));const body=(pi>=0||ni>=0)?rows.slice(1):rows;
    const names=body.map(r=>pi>=0?r[pi]+(ni>=0&&r[ni]?' '+r[ni][0]+'.':''):r[ni>=0?ni:0]).filter(Boolean);$('#names').value=names.join('\n')});return}
- else if(f==='restore'){el.files[0]?.text().then(t=>{try{const o=JSON.parse(t);if(!Array.isArray(o.classes)||!o.classes.length)throw 0;if(!confirm('Remplacer les données de cet appareil par la sauvegarde ?'))return;const ok=x=>/^[a-z0-9]+$/.test(x);if(!o.classes.every(c=>ok(c.id)&&c.pupils.every(p=>ok(p.id))&&c.sessions.every(s=>ok(s.id))))throw 0;S=o;S.draft=S.draft||cfgFor(1);save();render()}catch(e){toast('Fichier de sauvegarde illisible.')}});return}
+ else if(f==='restore'){el.files[0]?.text().then(t=>{try{const o=JSON.parse(t);if(!Array.isArray(o.classes)||!o.classes.length)throw 0;if(!confirm('Remplacer les données de cet appareil par la sauvegarde ?'))return;const ok=x=>/^[a-z0-9]+$/.test(x);if(!o.classes.every(c=>ok(c.id)&&c.pupils.every(p=>ok(p.id))&&c.sessions.every(s=>ok(s.id))))throw 0;S=o;S.draft=S.draft||cfgFor(1);S.draft.e2=S.draft.e2||{tours:7,sec:120};save();render()}catch(e){toast('Fichier de sauvegarde illisible.')}});return}
  else if(J){const r=J.r;
   if(f==='jlv')r.lv[i]=+el.value; else if(f==='jmv')r.mv[i]=el.value; else if(f==='jrp')r.rp[i]=n; else if(f==='jseuil'){const c=ctx().cfg.nr[J.p];r.seuil=Math.min(c+3,Math.max(Math.max(0,c-3),n))}
   persist();const sc=$('#judge')?.scrollTop||0;drawJudge();if($('#judge'))$('#judge').scrollTop=sc;return}
